@@ -1,0 +1,59 @@
+name: Update deadlines and deploy
+
+on:
+  schedule:
+    # Every 3 hours. Adjust as you like (cron is in UTC).
+    - cron: "0 */3 * * *"
+  workflow_dispatch: {} # lets you trigger it manually from the Actions tab
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch latest deadlines
+        env:
+          IIMBX_EMAIL: ${{ secrets.IIMBX_EMAIL }}
+          IIMBX_PASSWORD: ${{ secrets.IIMBX_PASSWORD }}
+        run: python fetch_deadlines.py
+
+      - name: Commit updated deadlines.json
+        run: |
+          git config user.name "deadline-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add public/deadlines.json
+          git diff --staged --quiet || git commit -m "Update deadlines"
+          git push
+
+      - name: Upload site for Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: refresh
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

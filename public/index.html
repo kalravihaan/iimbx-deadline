@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Deadlines</title>
+<meta name="description" content="Personal IIMBx deadline tracker with live countdowns.">
+<link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#111318">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <h1>My Deadlines</h1>
+    <div class="controls">
+      <span id="lastUpdated" class="last-updated"></span>
+      <button id="themeToggle" class="icon-btn" title="Toggle theme">&#9680;</button>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="primary">
+    <div class="filters" id="filters">
+      <button class="chip is-active" data-filter="all">All</button>
+      <button class="chip" data-filter="cla">CLAs &amp; Mid-Terms</button>
+      <button class="chip" data-filter="assignment">Projects</button>
+      <button class="chip" data-filter="liveSession">Live Sessions</button>
+    </div>
+
+    <div id="groups"></div>
+  </section>
+
+  <aside class="sidebar">
+    <div class="calendar" id="calendar"></div>
+  </aside>
+</main>
+
+<footer class="footer">
+  <p>Pulled from your own IIMBx account. Data refreshes automatically.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
